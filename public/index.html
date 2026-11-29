@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161410">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Morning Brief">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="James's daily morning brief journal.">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Morning Brief Journal</title>
+</head>
+<body>
+  <div id="app">
+    <div id="installTip" class="install" hidden>
+      <span>Save it: tap <b>Share</b>, then <b>Add to Home Screen</b>.</span>
+      <button type="button" id="installDismiss">OK</button>
+    </div>
+    <div id="offline" class="banner" hidden>Offline: showing the last saved brief.</div>
+    <div id="err" class="banner bad" hidden></div>
+
+    <div class="shell">
+      <header class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <b>Morning Brief Journal</b>
+          <small id="sub">Daily notebook</small>
+        </div>
+      </header>
+
+      <div id="stage" class="stage" tabindex="0" aria-label="Journal pages. Swipe or use arrow keys to turn.">
+        <div id="spread" class="spread">
+          <div id="leftMount" class="mount left"></div>
+          <div id="rightMount" class="mount right"></div>
+          <div id="leftShade" class="shade" hidden></div>
+          <div id="rightShade" class="shade" hidden></div>
+        </div>
+        <div id="spine" class="spine" aria-hidden="true"></div>
+        <div id="leaf" class="leaf" hidden>
+          <div id="leafFront" class="leaf-face front"></div>
+          <div id="leafBack" class="leaf-face back"></div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button type="button" id="olderBtn" class="nav-btn">‹ Older</button>
+        <div id="hint" class="hint">Swipe to turn pages</div>
+        <button type="button" id="newerBtn" class="nav-btn">Newer ›</button>
+      </nav>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

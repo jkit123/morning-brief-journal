@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Morning Brief Journal">
+  <rect width="512" height="512" fill="#161410"/>
+  <rect x="62" y="62" width="388" height="388" rx="40" fill="#24221d"/>
+  <rect x="88" y="88" width="168" height="336" fill="#ece6ce"/>
+  <rect x="256" y="88" width="168" height="336" fill="#fdfbf3"/>
+  <g stroke="#5082c8" stroke-width="3" stroke-opacity="0.45">
+    <path d="M108 180h124M108 210h124M108 240h124M108 270h124M108 300h124M108 330h124M108 360h124"/>
+    <path d="M280 180h124M280 210h124M280 240h124M280 270h124M280 300h124M280 330h124M280 360h124"/>
+  </g>
+  <rect x="112" y="100" width="5" height="312" fill="#d24646"/>
+  <rect x="276" y="100" width="5" height="312" fill="#d24646"/>
+  <rect x="250" y="88" width="12" height="336" fill="#1c1812"/>
+  <rect x="262" y="88" width="6" height="336" fill="#c8bea0"/>
+  <rect x="290" y="130" width="110" height="6" rx="2" fill="#c4a45c"/>
+</svg>

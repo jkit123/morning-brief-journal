@@ -1,0 +1,355 @@
+:root {
+  --bg: #161410;
+  --paper: #24221d;
+  --cover: #1c1b17;
+  --ink: #ece6d6;
+  --ink-soft: #b5ad98;
+  --stack: #181713;
+  --rule: rgba(120, 160, 220, 0.16);
+  --margin: rgba(230, 110, 110, 0.40);
+  --spine: rgba(0, 0, 0, 0.55);
+  --line: clamp(16px, 4.8vh, 19px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --hand: "Bradley Hand", "Segoe Print", "Snell Roundhand", "Apple Chancery", Palatino, cursive;
+  --body: "Palatino Linotype", Palatino, "Iowan Old Style", "Times New Roman", serif;
+  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--ui);
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  overscroll-behavior-x: none;
+}
+
+body {
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
+}
+
+#app {
+  height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding:
+    calc(8px + var(--safe-t))
+    calc(10px + var(--safe-r))
+    calc(8px + var(--safe-b))
+    calc(10px + var(--safe-l));
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex: 0 0 auto;
+  user-select: none;
+}
+.brand b {
+  display: block;
+  font-family: var(--hand);
+  font-size: clamp(14px, 3.4vw, 18px);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.brand small {
+  display: block;
+  font-family: var(--ui);
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+.mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  flex: 0 0 auto;
+  background:
+    linear-gradient(to right, transparent 6px, rgba(230,110,110,0.85) 6px, rgba(230,110,110,0.85) 7px, transparent 7px),
+    repeating-linear-gradient(to bottom, #2a2721 0 5px, rgba(120,160,220,0.28) 5px 6px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.35);
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  perspective: 1800px;
+  -webkit-perspective: 1800px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  outline: none;
+}
+.stage:active { cursor: grabbing; }
+
+.spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  border-radius: 10px;
+  box-shadow:
+    0 2px 6px rgba(0,0,0,0.18),
+    -3px 4px 0 -1px var(--stack),
+    3px 4px 0 -1px var(--stack),
+    0 4px 0 0 rgba(0,0,0,0.45);
+  overflow: hidden;
+}
+
+.mount {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.shade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+#leftShade {
+  left: 0;
+  width: 50%;
+  border-radius: 10px 2px 2px 10px;
+}
+#rightShade {
+  right: 0;
+  width: 50%;
+  border-radius: 2px 10px 10px 2px;
+}
+
+.spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--spine);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  pointer-events: none;
+  z-index: 10;
+}
+.leaf-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.leaf-face.front { transform: rotateY(0deg); border-radius: 2px 10px 10px 2px; }
+.leaf-face.back { transform: rotateY(180deg); border-radius: 10px 2px 2px 10px; }
+
+.sheet, .cover {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  color: var(--ink);
+}
+
+.sheet {
+  background: var(--paper);
+  background-image:
+    linear-gradient(to right, transparent 13px, var(--margin) 13px, var(--margin) 14px, transparent 14px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px), var(--rule) var(--line));
+  background-position: 0 0, 0 11px;
+}
+.sheet.left { border-radius: 10px 2px 2px 10px; padding: 10px 12px 14px 18px; }
+.sheet.right { border-radius: 2px 10px 10px 2px; padding: 10px 12px 14px 20px; }
+
+.cover {
+  background: var(--cover);
+  color: var(--ink-soft);
+  border-radius: 10px 2px 2px 10px;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.cover .title {
+  font-family: var(--hand);
+  font-size: clamp(14px, 3vw, 20px);
+  color: var(--ink);
+  font-weight: 600;
+}
+.cover .meta {
+  font-size: clamp(10px, 2vw, 12px);
+  margin-top: 6px;
+}
+
+.gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  pointer-events: none;
+}
+.gutter.left { right: 0; background: linear-gradient(to left, rgba(0,0,0,0.20), rgba(0,0,0,0.05) 55%, rgba(0,0,0,0)); }
+.gutter.right { left: 0; background: linear-gradient(to right, rgba(0,0,0,0.20), rgba(0,0,0,0.05) 55%, rgba(0,0,0,0)); }
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+.page-date {
+  font-family: var(--hand);
+  font-size: clamp(11px, 2.5vw, 16px);
+  line-height: 1.25;
+  font-weight: 600;
+}
+.page-num {
+  font-family: var(--ui);
+  font-size: clamp(9px, 1.8vw, 11px);
+  color: var(--ink-soft);
+}
+
+.part { margin-top: 3px; }
+.part-h {
+  font-family: var(--ui);
+  font-size: clamp(9px, 1.8vw, 11px);
+  line-height: var(--line);
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.item {
+  font-family: var(--body);
+  font-size: clamp(10px, 2.1vw, 12.5px);
+  line-height: 1.32;
+  margin-bottom: 2px;
+  color: var(--ink);
+}
+
+.curl {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex: 0 0 auto;
+  font-family: var(--ui);
+}
+.nav-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 8px 10px;
+  min-height: 44px;
+  border-radius: 8px;
+}
+.nav-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.nav-btn:not(:disabled):active { color: var(--ink); }
+.hint {
+  font-size: 11px;
+  color: rgba(181, 173, 152, 0.8);
+  text-align: center;
+}
+
+.install, .banner {
+  flex: 0 0 auto;
+  margin: calc(6px + var(--safe-t)) calc(10px + var(--safe-r)) 0 calc(10px + var(--safe-l));
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #2a2620;
+  color: var(--ink);
+}
+.banner.bad { background: #3a2420; color: #f0c8c0; }
+.install button, .banner button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+#app:has(#installTip:not([hidden])) .shell,
+#app:has(#offline:not([hidden])) .shell,
+#app:has(#err:not([hidden])) .shell {
+  padding-top: 8px;
+}
+
+@media (max-height: 420px) and (orientation: landscape) {
+  .brand { margin-bottom: 4px; }
+  .brand b { font-size: 14px; }
+  .brand small { display: none; }
+  .nav { margin-top: 4px; }
+  .nav-btn { min-height: 36px; padding: 4px 8px; }
+  .sheet.left, .sheet.right { padding-top: 6px; padding-bottom: 8px; }
+  :root { --line: 16px; }
+}
+
+@media (max-width: 380px) {
+  .sheet.left { padding-left: 14px; padding-right: 8px; }
+  .sheet.right { padding-left: 14px; padding-right: 8px; }
+  .item { font-size: 10.5px; }
+}

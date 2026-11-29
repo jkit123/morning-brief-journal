@@ -5,3 +5,5 @@ node_modules/
 *.log
 netlify.toml
 netlify/
+.pages-site/
+pages-root/

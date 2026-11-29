@@ -1,22 +1,25 @@
 #!/usr/bin/env node
-// Sync public/entries.json, commit, and push to GitHub so GitHub Pages updates.
-// Never prints tokens. Daily use does not create a repository.
-// First-time repo setup is done separately (see README).
+// Sync public/entries.json, copy the PWA into the GitHub Pages repo, commit, and push.
+// Live site: https://jkit123.github.io/morning-brief-journal/
+// Never prints tokens.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { writeEntries } from './add-entry.mjs';
-import { tmpdir } from 'node:os';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENTRIES_PATH = join(HERE, 'entries.json');
+const PUBLIC_DIR = join(HERE, 'public');
 const OWNER = 'jkit123';
-const REPO = 'morning-brief-journal';
+const REPO = 'jkit123.github.io';
 const BRANCH = 'main';
+const SITE_DIR = 'morning-brief-journal';
 const REMOTE = `https://github.com/${OWNER}/${REPO}.git`;
-const LIVE_URL = `https://${OWNER}.github.io/${REPO}`;
+const LIVE_URL = `https://${OWNER}.github.io/${SITE_DIR}`;
+const CLONE = join(HERE, '.pages-site');
 
 function die(msg, code = 1) {
   console.error(`deploy: ${msg}`);
@@ -36,7 +39,6 @@ function run(cmd, args, opts = {}) {
     cwd: opts.cwd || HERE,
     encoding: 'utf8',
     env: opts.env || process.env,
-    input: opts.input,
   });
   return {
     status: r.status ?? 1,
@@ -106,7 +108,8 @@ async function verifyWithRetries(url, attempts = 12, delayMs = 10000) {
       last = await verify(url);
       if (last.every((r) => r.ok)) return last;
     } catch (err) {
-      last = [{ path: '/', status: 0, ok: false, error: err.message }];
+      last = [{ path: '/', status: 0, ok: false }];
+      console.log(`deploy: verify error: ${err.message}`);
     }
     if (i < attempts) {
       console.log(`deploy: Pages not ready yet (try ${i}/${attempts}), waiting…`);
@@ -117,7 +120,7 @@ async function verifyWithRetries(url, attempts = 12, delayMs = 10000) {
 }
 
 function git(args, opts = {}) {
-  return run('git', args, opts);
+  return run('git', args, { cwd: opts.cwd || CLONE, env: opts.env });
 }
 
 function ensureGitConfig() {
@@ -131,16 +134,35 @@ function ensureGitConfig() {
   }
 }
 
-function ensureGitRepo() {
-  if (!existsSync(join(HERE, '.git'))) {
-    const init = git(['init', '-b', BRANCH]);
-    if (init.status !== 0) die('git init failed: ' + scrub(init.raw));
+function ensureClone() {
+  if (!existsSync(join(CLONE, '.git'))) {
+    rmSync(CLONE, { recursive: true, force: true });
+    mkdirSync(dirname(CLONE), { recursive: true });
+    const c = run('git', ['clone', '--branch', BRANCH, REMOTE, CLONE]);
+    if (c.status !== 0) die('git clone of Pages repo failed:\n' + scrub(c.raw).slice(-1500));
+  } else {
+    const f = git(['fetch', 'origin']);
+    if (f.status !== 0) die('git fetch failed:\n' + scrub(f.raw).slice(-1500));
+    const co = git(['checkout', BRANCH]);
+    if (co.status !== 0) die('git checkout failed:\n' + scrub(co.raw).slice(-1500));
+    const reset = git(['reset', '--hard', `origin/${BRANCH}`]);
+    if (reset.status !== 0) die('git reset failed:\n' + scrub(reset.raw).slice(-1500));
   }
   ensureGitConfig();
-  const rem = git(['remote', 'get-url', 'origin']);
-  if (rem.status !== 0) {
-    const add = git(['remote', 'add', 'origin', REMOTE]);
-    if (add.status !== 0) die('git remote add failed: ' + scrub(add.raw));
+}
+
+function syncSite() {
+  const dest = join(CLONE, SITE_DIR);
+  mkdirSync(dest, { recursive: true });
+  // Replace published site files with the current public/ tree (including dotfiles).
+  for (const name of readdirSync(dest)) {
+    if (name === '.git') continue;
+    rmSync(join(dest, name), { recursive: true, force: true });
+  }
+  cpSync(PUBLIC_DIR, dest, { recursive: true });
+  // Keep the icon generator at the Pages repo root so the Actions workflow can run it.
+  if (existsSync(join(HERE, 'make_icons.py'))) {
+    cpSync(join(HERE, 'make_icons.py'), join(CLONE, 'make_icons.py'));
   }
 }
 
@@ -160,7 +182,7 @@ function canPush() {
 
 function pushMain() {
   if (ghAuthed()) {
-    run('gh', ['auth', 'setup-git']);
+    run('gh', ['auth', 'setup-git'], { cwd: CLONE });
     const p = git(['push', '-u', 'origin', `HEAD:${BRANCH}`]);
     if (p.status !== 0) die('git push failed:\n' + scrub(p.raw).slice(-2000));
     return;
@@ -196,8 +218,8 @@ async function main() {
   writeEntries(entries);
   console.log(`deploy: synced ${entries.length} entries (${entries[0]?.date || '?'} … ${entries[entries.length - 1]?.date || '?'})`);
 
-  ensureGitRepo();
-
+  ensureClone();
+  syncSite();
   git(['add', '-A']);
   const staged = git(['diff', '--cached', '--quiet']);
   if (staged.status === 0) {
@@ -210,22 +232,21 @@ async function main() {
     console.log(`deploy: committed "${msg}"`);
   }
 
-  if (!canPush() && !process.argv.includes('--no-push')) {
-    die(
-      'GitHub is not authenticated on this box, so the commit was not pushed. ' +
-      'Sign in once with `gh auth login` or set GH_TOKEN in the environment, then rerun. ' +
-      '(Do not paste a token in chat.)',
-    );
-  }
-
   if (!process.argv.includes('--no-push')) {
+    if (!canPush()) {
+      die(
+        'GitHub is not authenticated on this box, so the Pages repo was not pushed. ' +
+        'Sign in once with `gh auth login` or set GH_TOKEN in the environment, then rerun. ' +
+        '(Do not paste a token in chat.)',
+      );
+    }
     console.log(`deploy: pushing to ${OWNER}/${REPO} (${BRANCH})…`);
     pushMain();
     console.log('deploy: push ok');
   }
 
   const url = LIVE_URL.replace(/\/+$/, '');
-  console.log(`deploy: waiting for GitHub Pages at ${url} …`);
+  console.log(`deploy: checking ${url} …`);
   const results = await verifyWithRetries(url);
   let allOk = true;
   for (const r of results) {

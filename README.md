@@ -3,7 +3,8 @@
 Warm paper notebook of James's daily morning briefs. Open in Safari, then Share → Add to Home Screen.
 
 - Live: https://jkit123.github.io/morning-brief-journal/
-- Repo: https://github.com/jkit123/morning-brief-journal
+- Pages repo: https://github.com/jkit123/jkit123.github.io
+- Source repo: https://github.com/jkit123/morning-brief-journal
 
 The site is public (required for free GitHub Pages) but unlisted: `<meta name="robots" content="noindex, nofollow">` and `robots.txt` `Disallow: /`. There is no passcode gate — opening the URL goes straight to the two-page journal.
 
@@ -35,7 +36,7 @@ node /workspace/morning-brief-dashboard/add-entry.mjs --deploy --file /path/to/e
 }
 ```
 
-Same date replaces the existing day; otherwise the entry is appended and kept in date order. `deploy.mjs` copies `entries.json` into `public/entries.json`, commits, and pushes to `main`. GitHub Actions then publishes `public/` to GitHub Pages. The box needs a one-time GitHub login for pushes (`gh auth login`, or a `GH_TOKEN` in the environment). Do not paste a token in chat.
+Same date replaces the existing day; otherwise the entry is appended and kept in date order. `deploy.mjs` copies `public/` into the `morning-brief-journal/` folder of `jkit123.github.io`, commits, and pushes to `main`. GitHub Pages updates automatically. The box needs a one-time GitHub login for those pushes (`gh auth login`, or a `GH_TOKEN` in the environment). Do not paste a token in chat.
 
 Without deploying:
 
@@ -48,6 +49,5 @@ node /workspace/morning-brief-dashboard/deploy.mjs
 
 - `entries.json` — source of truth for every day's brief (also copied to `public/entries.json`)
 - `public/` — static PWA shell (HTML, CSS, JS, icons, manifest, service worker, entries, robots.txt)
-- `.github/workflows/pages.yml` — deploys `public/` to GitHub Pages on each push to `main`
-- `add-entry.mjs` / `deploy.mjs` — upsert + commit/push
+- `add-entry.mjs` / `deploy.mjs` — upsert + publish to GitHub Pages
 - `make_icons.py` — regenerates PNG icons (`python3 make_icons.py public`)

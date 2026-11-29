@@ -1,0 +1,11 @@
+{
+  "name": "morning-brief-dashboard",
+  "private": true,
+  "type": "module",
+  "description": "James's Morning Brief Journal PWA \u2014 GitHub Pages, unlisted, no passcode.",
+  "scripts": {
+    "add-entry": "node add-entry.mjs",
+    "deploy": "node deploy.mjs",
+    "icons": "python3 make_icons.py public"
+  }
+}
